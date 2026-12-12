@@ -1,6 +1,8 @@
 import { calculateQuizStats } from "../utils/quiz";
+import { feedbackUrl, openUrl } from "../constants/feedback";
 
 const STATUS_TITLES = {
+	checking: "Starting…",
 	ready: "Ready",
 	unsupported: "Unsupported",
 	unavailable: "Unavailable",
@@ -54,6 +56,9 @@ export const Header = ({
 							Context: {contextWindow.toLocaleString()} tokens
 						</span>
 					)}
+					<button type="button" className="link-btn header-feedback" onClick={() => openUrl(feedbackUrl())}>
+						Feedback
+					</button>
 				</div>
 			</div>
 

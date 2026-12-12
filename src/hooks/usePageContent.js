@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { extractActiveTabContent } from "../services/chrome";
 import { classifyPageCategory } from "../services/classify";
 
-export const usePageContent = ({ onBeforeRefresh } = {}) => {
+export const usePageContent = ({ onBeforeRefresh, aiEnabled = true } = {}) => {
 	const [page, setPage] = useState(null);
 	const [error, setError] = useState(null);
 	const [loading, setLoading] = useState(true);
@@ -31,9 +31,9 @@ export const usePageContent = ({ onBeforeRefresh } = {}) => {
 		return result;
 	}, [onBeforeRefresh]);
 
-	// Run classification whenever a new page is extracted.
+	// Run classification whenever a new page is extracted (and once the model is ready).
 	useEffect(() => {
-		if (!page) return;
+		if (!page || !aiEnabled) return;
 
 		let cancelled = false;
 		setClassifying(true);
@@ -47,7 +47,7 @@ export const usePageContent = ({ onBeforeRefresh } = {}) => {
 		});
 
 		return () => { cancelled = true; };
-	}, [page]);
+	}, [page, aiEnabled]);
 
 	useEffect(() => {
 		refresh();

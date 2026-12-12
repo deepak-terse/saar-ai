@@ -31,6 +31,7 @@ src/
 ├── components/
 │   ├── Header.jsx              # Status, context badge, per-tab subheader
 │   ├── Banner.jsx              # Error / progress / info messages
+│   ├── Onboarding.jsx          # First-run welcome + guided model download / troubleshooting
 │   ├── Tabs.jsx                # Read / Ask / Quiz tab navigation
 │   ├── ReadView.jsx            # Mode grid, summary generation, efficiency tracking
 │   ├── AskView.jsx             # Chat interface with streaming responses
@@ -45,6 +46,7 @@ src/
 ├── hooks/
 │   ├── usePageContent.js       # Page extraction, tab listeners, auto-classification
 │   ├── useAIContext.js         # Context window / usage monitoring
+│   ├── useModelSetup.js        # Model availability, download progress, ETA, stall detection
 │   └── useStorage.js           # Reactive hook over the unified storage layer
 ├── services/
 │   ├── ai.js                   # Summarizer + LanguageModel API wrappers

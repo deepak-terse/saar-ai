@@ -8,6 +8,7 @@ import { ensurePageVisit, recordReadingSeconds, calculateSavings } from "../serv
 import { friendlyError } from "../utils/rendering";
 import { MarkdownOutput } from "./MarkdownOutput";
 import { LifetimeEfficiencyDashboard } from "./LifetimeEfficiencyDashboard";
+import { FeedbackPrompt, FEEDBACK_PROMPT_KEY, FEEDBACK_PROMPT_DEFAULT, countSummary } from "./FeedbackPrompt";
 
 const Output = ({ label, text }) => (
 	<div className="output" aria-live="polite">
@@ -46,6 +47,7 @@ export const ReadView = ({
 	const [pageRecord] = useStorage(normalizedUrl, null);
 	const [siteVisited] = useStorage("siteVisited", 0);
 	const [secondsSaved] = useStorage("secondsSaved", 0);
+	const [, setFeedbackPrompt] = useStorage(FEEDBACK_PROMPT_KEY, FEEDBACK_PROMPT_DEFAULT);
 
 	// Derived and transient state
 	const activeMode = sessionRead?.activeMode || (Object.keys(sessionRead?.summaries || {})[0] ?? null);
@@ -249,6 +251,7 @@ export const ReadView = ({
 						[modeKey]: full,
 					},
 				}));
+				setFeedbackPrompt(countSummary);
 			}
 		} catch (err) {
 			if (activeUrlRef.current === targetUrl) {
@@ -325,7 +328,10 @@ export const ReadView = ({
 					<p className="error-state">{error}</p>
 				</div>
 			) : displayOutput ? (
-				<Output label={mode?.label} text={displayOutput} />
+				<>
+					<Output label={mode?.label} text={displayOutput} />
+					<FeedbackPrompt />
+				</>
 			) : (
 				<div className="output" aria-live="polite">
 					<p className="empty-state">Click "{mode?.label || "a mode"}" to generate it for this page.</p>

@@ -7,22 +7,25 @@ import { AskView } from "./components/AskView";
 import { QuizView } from "./components/QuizView";
 import { usePageContent } from "./hooks/usePageContent";
 import { useAIContext } from "./hooks/useAIContext";
-import { supportsOnDeviceAI, getSummarizerAvailability } from "./services/ai";
+import { useModelSetup } from "./hooks/useModelSetup";
+import { useStorage } from "./hooks/useStorage";
+import { Onboarding } from "./components/Onboarding";
 import { calculateQuizStats } from "./utils/quiz";
 import "./styles.css";
 
 const App = () => {
 	const [activeTab, setActiveTab] = useState("read");
-	const [status, setStatus] = useState("unavailable");
+	const [status, setStatus] = useState("checking");
 	const [banner, setBanner] = useState(null);
 	const [aiReady, setAiReady] = useState(false);
 	const [controlsEnabled, setControlsEnabled] = useState(false);
 	const [summaryState, setSummaryState] = useState({ hasSummary: false, minutesSaved: 0 });
 	const [quizStats, setQuizStats] = useState(() => calculateQuizStats([], null));
-	const [aiStatus, setAiStatus] = useState("checking");
-	const [aiErrorText, setAiErrorText] = useState("");
+	const setup = useModelSetup();
+	const modelReady = setup.status === "ready";
+	const [onboardingComplete, setOnboardingComplete, onboardingLoading] = useStorage("onboardingComplete", false);
 
-	const { contextWindow, contextUsage, remaining, usagePercent, refreshUsage } = useAIContext();
+	const { contextWindow, contextUsage, remaining, usagePercent, refreshUsage } = useAIContext({ enabled: modelReady });
 
 	const beforeRefresh = useCallback(() => {
 		setAiReady(false);
@@ -31,57 +34,13 @@ const App = () => {
 
 	const { page, error: pageError, category, classifying } = usePageContent({
 		onBeforeRefresh: beforeRefresh,
+		aiEnabled: modelReady,
 	});
-
-	// Check on-device AI support & availability
-	useEffect(() => {
-		let cancelled = false;
-
-		const checkAvailability = async () => {
-			if (!supportsOnDeviceAI()) {
-				if (cancelled) return;
-				setAiStatus("unavailable");
-				setAiErrorText("This Chrome version doesn't support on-device AI. Update to Chrome 138+ to use Saar AI.");
-				return;
-			}
-
-			try {
-				const availability = await getSummarizerAvailability();
-				if (cancelled) return;
-
-				if (availability === "unavailable") {
-					setAiStatus("unavailable");
-					setAiErrorText("On-device AI isn't available on this device (check Chrome's hardware requirements).");
-					return;
-				}
-
-				setAiStatus("ready");
-				setAiErrorText("");
-			} catch {
-				if (!cancelled) {
-					setAiStatus("unavailable");
-					setAiErrorText("On-device AI isn't available on this device (check Chrome's hardware requirements).");
-				}
-			}
-		};
-
-		checkAvailability();
-		return () => {
-			cancelled = true;
-		};
-	}, []);
 
 	// Centrally manage status and banner in App
 	useEffect(() => {
-		if (aiStatus === "checking") return;
-
-		if (aiStatus === "unavailable") {
-			setStatus("ai unavailable");
+		if (!modelReady) {
 			setAiReady(false);
-			setBanner({
-				kind: "error",
-				text: aiErrorText || "On-device AI isn't available on this device.",
-			});
 			return;
 		}
 
@@ -103,7 +62,7 @@ const App = () => {
 			setAiReady(true);
 			setBanner((current) => (current?.kind === "error" ? null : current));
 		}
-	}, [aiStatus, aiErrorText, page, pageError]);
+	}, [modelReady, page, pageError]);
 
 	// Show a classifying banner while category detection is in progress.
 	useEffect(() => {
@@ -124,6 +83,15 @@ const App = () => {
 	const readTabActive = activeTab === "read";
 	const askTabActive = activeTab === "ask";
 	const quizTabActive = activeTab === "quiz";
+
+	if (onboardingLoading || setup.status === "checking") {
+		return <main className="onboarding" aria-busy="true" />;
+	}
+
+	if (!modelReady || !onboardingComplete) {
+		const returning = onboardingComplete && (setup.status === "downloadable" || setup.status === "downloading");
+		return <Onboarding setup={setup} returning={returning} onFinish={() => setOnboardingComplete(true)} />;
+	}
 
 	return (
 		<>

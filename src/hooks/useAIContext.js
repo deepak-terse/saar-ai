@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createLanguageModel } from "../services/ai";
 
-export const useAIContext = () => {
+export const useAIContext = ({ enabled = true } = {}) => {
 	const [contextWindow, setContextWindow] = useState(null);
 	const [contextUsage, setContextUsage] = useState(0);
 
@@ -25,10 +25,11 @@ export const useAIContext = () => {
 			}
 		};
 
-		if ("LanguageModel" in self) probe();
+		// Only probe once the model is downloaded — create() would otherwise need a user gesture.
+		if (enabled && "LanguageModel" in self) probe();
 
 		return () => { cancelled = true; };
-	}, []);
+	}, [enabled]);
 
 	const refreshUsage = useCallback((session) => {
 		if (!session) return;

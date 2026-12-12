@@ -1,3 +1,8 @@
+import { uninstallUrl } from "./constants/feedback";
+
+const surveyUrl = uninstallUrl();
+if (surveyUrl) chrome.runtime.setUninstallURL(surveyUrl);
+
 chrome.runtime.onInstalled.addListener(() => {
 	chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
 });
