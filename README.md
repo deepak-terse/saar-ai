@@ -5,6 +5,8 @@
 [![License](https://img.shields.io/badge/License-MIT-blue.svg?logo=opensourceinitiative&logoColor=white)](https://opensource.org/licenses/MIT)
 [![Tech](https://img.shields.io/badge/Tech-Chrome%20Extension-yellow?style=flat-square&logo=googlechrome&logoColor=black)](https://developer.chrome.com/docs/extensions/)
 [![AI: On-Device LLM](https://img.shields.io/badge/AI-On--Device%20LLM-7C3AED.svg?logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/ai/)
+
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/saar-ai-offline-page-summ/dakglappnbipdpimjjiakjiajpjihgff)**
 </div>
 
 > A Chrome extension that turns any web page into a focused reading experience — entirely on-device.
@@ -86,8 +88,7 @@ The name Saar means essence or substance. That captures the core idea: **extract
 ### Prerequisites
 
 - [Chrome Canary](https://www.google.com/chrome/canary/) (recommended) or Chrome 138+
-- Node.js 18+
-- [pnpm](https://pnpm.io)
+- Node.js 18+ and [pnpm](https://pnpm.io) (only when building from source)
 
 > **Note:** Chrome's built-in AI APIs are powered by Gemini Nano and require compatible hardware (22 GB+ disk space, 4 GB+ VRAM). Availability on stable Chrome varies by region and device. [Chrome Canary](https://www.google.com/chrome/canary/) is the most reliable way to access these APIs regardless of region.
 
@@ -109,7 +110,11 @@ For full setup instructions and hardware requirements, refer to the official doc
 - [Prompt API for extensions](https://developer.chrome.com/docs/extensions/ai/prompt-api)
 - [Summarization API](https://developer.chrome.com/docs/ai/summarizer-api)
 
-### Install and run
+### Install from the Chrome Web Store
+
+[Add Saar AI to Chrome](https://chromewebstore.google.com/detail/saar-ai-offline-page-summ/dakglappnbipdpimjjiakjiajpjihgff), then navigate to any page and click the Saar AI icon.
+
+### Build from source
 
 ```bash
 git clone https://github.com/deepak-terse/saar-ai
